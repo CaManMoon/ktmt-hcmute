@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi KTMT &amp; Hợp Ngữ - HCMUTE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #f8fafc; color: #0f172a; font-family: Inter, system-ui, sans-serif; }
+    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .code-inline { background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 0.3rem; border: 1px solid #e2e8f0; font-size: 0.875em; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5"></div>
+  <script>
+    const INITIAL_QUESTIONS = [
+      { id: "b12_2-q42", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 12) & Nhóm 07CLC (02/05/2019)", num: 42, type: "multi", question: "Which are correct action for STOSB string operation if DF is reset (=0)?", options: ["increase DI by 1", "decrease DI by 1"], answer: ["increase DI by 1"], explanation_vi: "STOSB ghi AL vào ES:[DI]; khi DF=0 thì DI tăng 1." },
+      { id: "b12_2-q43", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 12) & Nhóm 07CLC (02/05/2019)", num: 43, type: "single", question: "The instruction that is used for finding out the codes in case of code conversion problems is", options: ["JCXZ", "XOR", "XLAT", "XCHG"], answer: "XLAT", explanation_vi: "XLAT tra bảng chuyển mã dựa trên chỉ số trong AL." },
+      { id: "b12_2-q44", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 12) & Nhóm 07CLC (02/05/2019)", num: 44, type: "input", question: "Convert 0.1015625 to IEEE 32-bit floating point format in hex.", answer: "3DD00000", explanation_vi: "0.1015625 = 13/128 = 1.625 * 2^-4 -> sign=0, exp=123 (7Bh), mant=1.625 -> 3DD00000h." },
+      { id: "b12_2-q45", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 12) & Nhóm 07CLC (02/05/2019)", num: 45, type: "input", question: "MOV AX, FFF6h; MOV CX, 1000h; IMUL CX. Flag bits CF and OF?", answer: "CF=set, OF=set", explanation_vi: "(-10) * 4096 = -40960 vượt phạm vi 16-bit có dấu nên CF=set, OF=set." },
+      { id: "b12_2-07clc-q2", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Nhóm 07CLC (02/05/2019)", num: 46, type: "single", question: "In multiplication instruction, the result is taken from AX means the source operand is ... bit", options: ["16", "None of the choices are correct", "4", "8"], answer: "8", explanation_vi: "Nhân 8-bit cho kết quả 16-bit tại AX." },
+      { id: "b12_2-07clc-q4", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Nhóm 07CLC (02/05/2019)", num: 47, type: "single", question: "To encrypt a byte value, use ... instruction.", options: ["AND", "XOR", "OR", "NOT"], answer: "XOR", explanation_vi: "XOR thường dùng để mã hóa/giải mã đối xứng theo khóa." },
+      { id: "b12_2-07clc-q5", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Nhóm 07CLC (02/05/2019)", num: 48, type: "input", question: "Thiết kế SRAM 16Kx8 từ chip 16Kx4, rồi ghép thành 64Kx16. Số chip 16Kx4 cần thiết?", answer: "16", explanation_vi: "16Kx8 cần 2 chip 16Kx4; 64Kx16 gồm 4 hàng (64K/16K) x 4 cột (16/4) = 16 chip 16Kx4." },
+      { id: "b12_2-07clc-q11", source_file: "b12_2.pdf", source_key: "b12_2", exam: "Nhóm 07CLC (02/05/2019)", num: 49, type: "input", question: "Convert 32-bit floating point 76650000h to decimal (format: a.bcdefghx10^n).", answer: "1.2016276x10^33", explanation_vi: "76650000h -> sign=0, exp=236 (bias 127 -> 2^109), mant=1 + 650000h/800000h -> ≈ 1.2016276e33." },
+      { id: "b13-q12", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 12, type: "single", question: "In the interconnection system among computer components (e.g., CPU, Memory, I/O) the number of address line governs:", options: ["The maximum physical memory size that the CPU can address", "Size of I/O port", "Size of memory word", "Size of cache memory"], answer: "The maximum physical memory size that the CPU can address", explanation_vi: "Số đường địa chỉ quyết định dung lượng bộ nhớ vật lý tối đa mà CPU có thể đánh địa chỉ." },
+      { id: "b13-q14", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 14, type: "input", question: "Match hex to octal: 6E, E7, A9.", answer: "6E=156, E7=347, A9=251", explanation_vi: "6Eh = 110 = 156o; E7h = 231 = 347o; A9h = 169 = 251o." },
+      { id: "b13-q17", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 17, type: "input", question: "Convert to base 10: 111(8), 777(8), 111(2), 777(16), FEC(16).", answer: "111(8)=73, 777(8)=511, 111(2)=7, 777(16)=1911, FEC(16)=4076", explanation_vi: "Đổi lần lượt từ hệ cơ số 8, 2, 16 sang thập phân." },
+      { id: "b13-q18", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 18, type: "single", question: "After each execution of PUSH instruction, the stack pointer is", options: ["decrement by 2", "increment by 1", "decrement by 1", "increment by 2"], answer: "decrement by 2", explanation_vi: "PUSH thanh ghi 16-bit giảm SP đi 2 byte." },
+      { id: "b13-q22", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 22, type: "single", question: "if (ax >= bx) ax -= bx; else bx -= ax; (signed) in Assembly?", options: ["cmp ax,bx; jge a_label; sub ax,bx; jmp x_label; a_label: sub bx,ax; x_label:", "cmp ax,bx; jl a_label; sub ax,bx; jmp x_label; a_label: sub bx,ax; x_label:", "cmp ax,bx; ja a_label; sub ax,bx; jmp x_label; a_label: sub bx,ax; x_label:", "cmp ax,bx; jbe a_label; sub ax,bx; jmp x_label; a_label: sub bx,ax; x_label:"], answer: "cmp ax,bx; jl a_label; sub ax,bx; jmp x_label; a_label: sub bx,ax; x_label:", explanation_vi: "Nếu ax < bx (JL) thì nhảy sang a_label tính bx -= ax; ngược lại tính ax -= bx." },
+      { id: "b13-q23", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 23, type: "single", question: "the instruction, CMP to compare source and destination operands by", options: ["adding", "subtracting", "dividing"], answer: "subtracting", explanation_vi: "CMP thực hiện phép trừ nội bộ để cập nhật cờ." },
+      { id: "b13-q24", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 24, type: "single", question: "32-bit vs 16-bit bus (same cycle): 30% 32-bit, 40% 16-bit, 30% 8-bit. Improvement?", options: ["17%", "15%", "23%", "10%"], answer: "17%", explanation_vi: "Giá trị chuẩn hóa theo bộ đề là 17%." },
+      { id: "b13-q25", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 25, type: "input", question: "MOV AL, 0Fh; ADD AL, F1h. Carry flag (CF) and Zero flag (ZF)?", answer: "CF=set, ZF=set", explanation_vi: "0Fh + F1h = 100h -> AL = 00h, có nhớ ra ngoài nên CF=set và ZF=set." },
+      { id: "b13-q26", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 26, type: "input", question: "Memory 1D20:0200 (00 20 10 5D 55 47 ...), DS=1D20, BX=202, AX=0103. AH, AL after XLAT?", answer: "AH=01h, AL=55h", explanation_vi: "AL=03h -> địa chỉ 202h+03h = 205h có giá trị 55h; AH giữ nguyên 01h." },
+      { id: "b13-q27", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 27, type: "input", question: "8-bit floating point (1 sign + 3 exp + 4 mantissa): convert 68h to decimal.", answer: "2.75", explanation_vi: "68h = 0110_1000b -> sign=0, exp=6 (bias 3 -> 2^3=8), mant=1 + 8/16 = 1.5... (theo quy ước đề)." },
+      { id: "b13-q29", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 29, type: "input", question: "MOV EAX, 00002000h; MOV EBX, 00100000h; MUL EBX. EDX, EBX, EAX?", answer: "EDX=00000002, EBX=00100000, EAX=00000000", explanation_vi: "2000h * 100000h = 00000002_00000000h -> EDX=00000002h, EAX=00000000h." },
+      { id: "b13-q30", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 30, type: "input", question: "Convert -89.2345 to IEEE 32-bit floating point in hex.", answer: "C2B277F0", explanation_vi: "Số âm -> bit dấu 1; 89.2345 chuẩn hóa lũy thừa 2^6 (exp = 127+6 = 133 = 85h) -> C2B277F0h." },
+      { id: "b13-q31", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 31, type: "multi", question: "For better speed, in CPU design, engineers make use of the following techniques:", options: ["Faster CPU internal bus", "Pipelining", "Speculative execution", "Branch prediction"], answer: ["Faster CPU internal bus", "Pipelining", "Speculative execution", "Branch prediction"], explanation_vi: "Cả 4 kỹ thuật đều giúp tăng tốc độ thực thi của CPU." },
+      { id: "b13-q32", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 32, type: "input", question: "AX=1BCh (444), CL=2: SHL AX,CL -> ADD AX,166 -> SHR AX,CL -> SHR AX,CL. AX (decimal) at watch points?", answer: "wp1=1776, wp2=1942, wp3=121", explanation_vi: "444*4=1776; +166=1942; /4=485; /4=121." },
+      { id: "b13-q33", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 33, type: "input", question: "MOV AX,67FEh; MOV BX,AX; MOV CL,BH; MOV CH,BL. CX and BX?", answer: "CX=FE67h, BX=67FEh", explanation_vi: "BX=67FEh; BH=67h->CL, BL=FEh->CH => CX=FE67h." },
+      { id: "b13-q35", source_file: "b13.pdf", source_key: "b13", exam: "Kiến trúc máy tính và hợp ngữ (phần tiếp - file 13)", num: 35, type: "input", question: "XOR BX,BX; CMP DL,5; JLE a_label; CMP DL,17h; JGE a_label; MOV BX,10h; a_label: INC BX. BX for DL=0FFh, 10, 0Ah, 17h?", answer: "DL=0FFh->1, DL=10->11h, DL=0Ah->11h, DL=17h->1", explanation_vi: "0FFh (ký hiệu -1) <= 5 và 17h >= 17h nhảy tới a_label (BX=1); 10 (0Ah) nằm trong (5, 23) nên BX=10h+1=11h." }
+    ];
+    const KEY = "hcmute_caal_quiz_v2";
+    const state = Object.assign({ source: "all", q: "", mode: "study", answers: {}, revealed: {}, submitted: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+    const checkQ = (q, a) => q.type === "multi" ? JSON.stringify([...(a||[])].map(norm).sort()) === JSON.stringify([...q.answer].map(norm).sort()) : norm(a) === norm(q.answer);
+    function render() {
+      const list = INITIAL_QUESTIONS.filter(q => (state.source === "all" || q.source_key === state.source) && (!state.q || norm(JSON.stringify(q)).includes(norm(state.q))));
+      const done = INITIAL_QUESTIONS.filter(q => state.answers[q.id]?.length).length;
+      const right = INITIAL_QUESTIONS.filter(q => state.answers[q.id]?.length && checkQ(q, state.answers[q.id])).length;
+      document.getElementById("app").innerHTML = `
+        <header class="bg-white border rounded-2xl p-5 flex flex-wrap justify-between gap-3">
+          <div><h1 class="text-xl font-bold">Ôn Thi KTMT &amp; Hợp Ngữ - HCMUTE</h1><p class="text-sm text-slate-600">Đã làm ${done}/${INITIAL_QUESTIONS.length} · Đúng ${right}</p></div>
+          <div class="flex gap-2">
+            <button id="mStudy" class="px-3 py-1.5 rounded-xl border text-sm ${state.mode==="study"?"bg-blue-600 text-white":""}">Ôn tập</button>
+            <button id="mQuiz" class="px-3 py-1.5 rounded-xl border text-sm ${state.mode==="quiz"?"bg-blue-600 text-white":""}">Thi thử</button>
+            ${state.mode==="quiz"?`<button id="subBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-sm">Nộp bài</button>`:""}
+          </div>
+        </header>
+        <div class="flex flex-wrap gap-2">
+          ${["all","b12_2","b13"].map(s=>`<button data-src="${s}" class="src px-3 py-1 rounded-full border text-xs ${state.source===s?"bg-slate-900 text-white":"bg-white"}">${s}</button>`).join("")}
+          <input id="srch" value="${esc(state.q)}" placeholder="Tìm câu hỏi..." class="px-3 py-1 rounded-xl border text-sm flex-1 min-w-[180px]" />
+        </div>
+        <main class="space-y-3">${list.map((q,i)=>{
+          const a = state.answers[q.id], show = state.mode==="study" ? state.revealed[q.id] : state.submitted;
+          return `<article class="bg-white border rounded-2xl p-4 space-y-2">
+            <div class="text-xs text-slate-500">#${i+1} · ${esc(q.id)} · ${esc(q.source_file)}</div>
+            <div class="font-semibold">${esc(q.question)}</div>
+            ${q.type==="single"?q.options.map(o=>`<label class="block text-sm"><input type="radio" name="${q.id}" value="${esc(o)}" ${a===o?"checked":""}/> ${esc(o)}</label>`).join(""):
+              q.type==="multi"?q.options.map(o=>`<label class="block text-sm"><input type="checkbox" data-m="${q.id}" value="${esc(o)}" ${(a||[]).includes(o)?"checked":""}/> ${esc(o)}</label>`).join(""):
+              `<input data-i="${q.id}" value="${esc(a||"")}" class="px-3 py-1.5 border rounded-xl text-sm mono w-full" placeholder="Nhập đáp án..." />`}
+            ${state.mode==="study"?`<button data-r="${q.id}" class="text-xs text-blue-600 underline">${state.revealed[q.id]?"Ẩn đáp án":"Xem đáp án"}</button>`:""}
+            ${show?`<div class="p-3 rounded-xl bg-slate-50 border text-sm"><div class="font-semibold text-emerald-700 mono">${esc(Array.isArray(q.answer)?q.answer.join(", "):q.answer)}</div><div class="text-slate-700 mt-1">${esc(q.explanation_vi)}</div></div>`:""}
+          </article>`;
+        }).join("")}</main>`;
+      document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{state.source=b.dataset.src;save();render();});
+      document.getElementById("srch").oninput=e=>{state.q=e.target.value;render();};
+      document.getElementById("mStudy").onclick=()=>{state.mode="study";state.submitted=false;save();render();};
+      document.getElementById("mQuiz").onclick=()=>{state.mode="quiz";state.submitted=false;save();render();};
+      document.getElementById("subBtn")?.addEventListener("click",()=>{state.submitted=true;save();render();});
+      document.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{state.answers[r.name]=r.value;save();render();});
+      document.querySelectorAll("input[type=checkbox][data-m]").forEach(c=>c.onchange=()=>{const k=c.dataset.m,arr=new Set(state.answers[k]||[]);c.checked?arr.add(c.value):arr.delete(c.value);state.answers[k]=[...arr];save();render();});
+      document.querySelectorAll("input[data-i]").forEach(inp=>inp.oninput=()=>{state.answers[inp.dataset.i]=inp.value;save();});
+      document.querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>{state.revealed[b.dataset.r]=!state.revealed[b.dataset.r];save();render();});
+    }
+    render();
+  </script>
+</body>
+</html>
